@@ -1,7 +1,5 @@
 extends "res://Scene/Player Stuff/menu/items_left_new.gd"
 
-const ApClient = preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/ap/funi_raccoon_ap_client.gd")
-
 # [LEVEL_CHECKS key, label, save meta key of checks sent, slot_data option that enables it ("" = always on)]
 const CHECK_CATEGORIES: Array = [
 	["euros", "Euros", "ap_checked_euros", "eurosanity"],
@@ -66,8 +64,8 @@ func _update_flip_hints(input_type: ControllerIcons.InputType) -> void:
 		hint.texture = icon
 
 func _checks_text() -> String:
-	var ap_client: ApClient = ModLoader.get_node("Jeffdev-FuniRaccoonAP").ap_client
-	var level_checks: Dictionary = ap_client.Ids.LEVEL_CHECKS.get(Globals.get_current_world().level_id, {})
+	var ap_client: FuniApClient = ModLoader.get_node("Jeffdev-FuniRaccoonAP").ap_client
+	var level_checks: Dictionary = ApIds.LEVEL_CHECKS.get(Globals.get_current_world().level_id, {})
 	var lines: PackedStringArray = []
 	for category in CHECK_CATEGORIES:
 		if category[3] != "" and not ap_client.slot_data.get(category[3], false):
@@ -108,14 +106,13 @@ func remove_menu() -> void:
 
 func populate_list() -> void:
 	var mod_main: Node = ModLoader.get_node("Jeffdev-FuniRaccoonAP")
-	var ap_client: ApClient = mod_main.ap_client
 	var ap_stored: Array = Globals.save_file.get_meta("ap_stored_items", [])
 	var level_items: Array = Globals.get_current_world().items_in_levels
 	var level_name: String = LevelChanger.all_levels[Globals.get_current_world().level_id].level_name
 
 	var checks: Array = []
 	for item_id in level_items:
-		if ItemTacker.item_list_data.has(item_id) and ap_client.Ids.STORE_ITEMS.has(item_id):
+		if ItemTacker.item_list_data.has(item_id) and ApIds.STORE_ITEMS.has(item_id):
 			checks.append(item_id)
 	var total: int = checks.size()
 	var count: int = 0

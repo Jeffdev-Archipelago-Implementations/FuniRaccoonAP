@@ -1,6 +1,5 @@
 extends "res://Scene/Player Stuff/ui/object_icon_meta.gd"
 
-const ApClient = preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/ap/funi_raccoon_ap_client.gd")
 const AP_LOGO := preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/images/ap_logo_80.png")
 
 const BLACKOUT_ITEMS: Array = [
@@ -19,7 +18,7 @@ const BLACKOUT_ITEMS: Array = [
 
 const BADGE_SIZE := Vector2(14, 14)
 
-var _ap_client: ApClient
+var _ap_client: FuniApClient
 var _ap_badge: TextureRect
 
 func _enter_tree() -> void:
@@ -61,7 +60,7 @@ func _ap_refresh() -> void:
 func _ap_update_blackout() -> void:
 	if _ap_client.connect_state != _ap_client.ConnectState.CONNECTED_TO_MULTIWORLD:
 		return
-	if not _ap_client.Ids.STORE_ITEMS.has(icon_id) or not BLACKOUT_ITEMS.has(icon_id):
+	if not ApIds.STORE_ITEMS.has(icon_id) or not BLACKOUT_ITEMS.has(icon_id):
 		return
 	self_modulate = Color.WHITE if Globals.save_file.items_stored.has(icon_id) else Color.BLACK
 
@@ -69,6 +68,6 @@ func _ap_update_badge() -> void:
 	if _ap_badge == null:
 		return
 	var connected: bool = _ap_client.connect_state == _ap_client.ConnectState.CONNECTED_TO_MULTIWORLD
-	var is_check: bool = _ap_client.Ids.STORE_ITEMS.has(icon_id)
+	var is_check: bool = ApIds.STORE_ITEMS.has(icon_id)
 	var sent: bool = Globals.save_file.get_meta("ap_stored_items", []).has(icon_id)
 	_ap_badge.visible = connected and is_check and not sent

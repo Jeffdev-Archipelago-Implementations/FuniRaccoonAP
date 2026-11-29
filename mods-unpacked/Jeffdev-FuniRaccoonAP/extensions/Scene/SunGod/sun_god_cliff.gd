@@ -1,9 +1,7 @@
 extends "res://Scene/SunGod/sun_god_cliff.gd"
 
-const ApClient = preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/ap/funi_raccoon_ap_client.gd")
-
 func check_what_is_in_hand(body) -> void:
-	var ap_client: ApClient = ModLoader.get_node("Jeffdev-FuniRaccoonAP").ap_client
+	var ap_client: FuniApClient = ModLoader.get_node("Jeffdev-FuniRaccoonAP").ap_client
 	var lugh_quest_locking: bool = ap_client.slot_data.get("options", {}).get("lugh_quest_locking", false)
 	if lugh_quest_locking and not Globals.save_file.items_stored.has(item_id):
 		var offering_quest_item: bool = false

@@ -1,8 +1,6 @@
 extends "res://Scene/Menus/funi_raccoon_delux.gd"
 
-const ApClient = preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/ap/funi_raccoon_ap_client.gd")
-
-var _ap_client: ApClient
+var _ap_client: FuniApClient
 var _ap_deluxe_location_id: int
 
 func _ready() -> void:
@@ -10,7 +8,7 @@ func _ready() -> void:
 	_ap_client = ModLoader.get_node("Jeffdev-FuniRaccoonAP").ap_client
 	if _ap_client.connect_state != _ap_client.ConnectState.CONNECTED_TO_MULTIWORLD:
 		return
-	_ap_deluxe_location_id = _ap_client.Ids.store_location(item_tracker.item_id.FUNI_RACCOON_GAME_CD)
+	_ap_deluxe_location_id = ApIds.store_location(item_tracker.item_id.FUNI_RACCOON_GAME_CD)
 	_ap_client.location_info_received.connect(_ap_on_location_info)
 	_ap_client.send_location_scouts([_ap_deluxe_location_id], 0)
 

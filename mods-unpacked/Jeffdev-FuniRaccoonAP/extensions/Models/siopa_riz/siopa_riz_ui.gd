@@ -1,9 +1,8 @@
 extends "res://Models/siopa_riz/siopa_riz_ui.gd"
 
-const ApClient = preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/ap/funi_raccoon_ap_client.gd")
 const AP_SIGN_TEXTURE := "res://mods-unpacked/Jeffdev-FuniRaccoonAP/images/siopa_ris_ap.png"
 
-var _ap_client: ApClient
+var _ap_client: FuniApClient
 var _ap_signs: Dictionary = {}
 
 func _ready() -> void:
@@ -60,7 +59,7 @@ func _ap_on_animation_finished(anim_name: String) -> void:
 		var flag: String = entry[1]
 		for conn in upgrade_sign.button.pressed.get_connections():
 			upgrade_sign.button.pressed.disconnect(conn["callable"])
-		var check_location_id: int = _ap_client.Ids.SHOP_UPGRADE_LOCATIONS.get(flag, 0)
+		var check_location_id: int = ApIds.SHOP_UPGRADE_LOCATIONS.get(flag, 0)
 		var already_checked: bool = Globals.save_file.get_meta("ap_checked_shop_upgrades", []).has(check_location_id)
 		if already_checked:
 			upgrade_sign.cur_state = truck_upgrade_sign.sign_states.PURCHASED

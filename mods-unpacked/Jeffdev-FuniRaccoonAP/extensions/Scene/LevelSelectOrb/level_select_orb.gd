@@ -1,10 +1,6 @@
 extends "res://Scene/LevelSelectOrb/level_select_orb.gd"
 
-const ApClient = preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/ap/funi_raccoon_ap_client.gd")
-const LevelAccessGuard = preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/level_access_guard.gd")
-const ApChatPopup = preload("res://mods-unpacked/Jeffdev-FuniRaccoonAP/ap_chat_popup.gd")
-
-var _ap_client: ApClient
+var _ap_client: FuniApClient
 
 func _ready() -> void:
 	_ap_client = ModLoader.get_node("Jeffdev-FuniRaccoonAP").ap_client
