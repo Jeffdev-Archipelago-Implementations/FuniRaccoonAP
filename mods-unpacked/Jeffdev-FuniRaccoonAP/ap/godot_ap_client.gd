@@ -96,19 +96,15 @@ class ApDataPackage:
         locations_by_game[game_name] = loc_map
 
     func resolve_item(item_id: int, game_name: String) -> String:
-        # Try the specific game first, then fall back to all games.
-        for gname in ([game_name] + items_by_game.keys()):
-            var map: Dictionary = items_by_game.get(gname, {})
-            var val = map.get(item_id, map.get(float(item_id), null))
-            if val != null:
-                return str(val)
-        return ""
+        return _resolve_id(items_by_game, item_id, game_name)
 
     func resolve_location(loc_id: int, game_name: String) -> String:
-        # Try the specific game first, then fall back to all games.
-        for gname in ([game_name] + locations_by_game.keys()):
-            var map: Dictionary = locations_by_game.get(gname, {})
-            var val = map.get(loc_id, map.get(float(loc_id), null))
+        return _resolve_id(locations_by_game, loc_id, game_name)
+
+    func _resolve_id(maps_by_game: Dictionary, id: int, game_name: String) -> String:
+        for gname in [game_name, "Archipelago"]:
+            var map: Dictionary = maps_by_game.get(gname, {})
+            var val = map.get(id, map.get(float(id), null))
             if val != null:
                 return str(val)
         return ""
@@ -361,7 +357,7 @@ func _save_cached_game(game_name: String, checksum: String, game_data: Dictionar
     f.store_string(JSON.stringify({"checksum": checksum, "data": game_data}))
     f.close()
 
-func _set_connection_state(state: int, error: int = 0):
+func _set_connection_state(state: ConnectState, error: int = 0):
     ModLoaderLog.debug("Setting connection state to %s." % ConnectState.keys()[state], LOG_NAME)
     self.connect_state = state
     connection_state_changed.emit(self.connect_state, error)
@@ -405,6 +401,12 @@ func add_player_tag(tag: String):
         self.player_tags.append(tag)
     if self.connect_state == ConnectState.CONNECTED_TO_MULTIWORLD:
         websocket_client.send_connect_update(-1, self.player_tags)
+
+func get_player_game(player_slot: int) -> String:
+    var info = slot_info.get(str(player_slot), slot_info.get(player_slot, null))
+    if info is Dictionary:
+        return str(info.get("game", ""))
+    return ""
 
 func enable_deathlink():
     # Convenience method to set the "DeathLink" tag for the slot
@@ -476,13 +478,13 @@ func _on_location_info(command: Dictionary):
     for location_info in command["locations"]:
         var location_id = location_info.get("location", location_info.get("location_id", 0))
         var item_id = location_info.get("item", location_info.get("item_id", 0))
-        var game_name = location_info.get("game", game)
+        var player_slot = int(location_info.get("player", location_info.get("receiving_player", location_info.get("slot", -1))))
+        var game_name = get_player_game(player_slot)
         var item_name = ""
         if item_id != 0 and data_package:
             item_name = data_package.resolve_item(int(item_id), str(game_name))
         if item_name == "":
             item_name = str(item_id)
-        var player_slot = int(location_info.get("player", location_info.get("receiving_player", location_info.get("slot", -1))))
         var player_name = ""
         if player_slot >= 0:
             player_name = _resolve_player_name(player_slot)

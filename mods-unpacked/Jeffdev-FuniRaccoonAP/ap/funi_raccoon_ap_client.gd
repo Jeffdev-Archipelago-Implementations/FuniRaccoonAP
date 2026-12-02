@@ -19,7 +19,6 @@ const DEFAULT_GATE_THRESHOLDS := [15, 25, 35, 50]
 const CHECKED_META_KEYS: Array = [
     "ap_checked_truck_scores",
     "ap_checked_shop_upgrades",
-    "ap_checked_cats",
     "ap_checked_hats",
     "ap_checked_jewels",
     "ap_checked_euros",
@@ -59,12 +58,6 @@ func get_player_name(player_slot: int) -> String:
         if int(p.get("slot", -1)) == player_slot:
             return str(p.get("alias", p.get("name", "Unknown")))
     return "Unknown"
-
-func get_player_game(player_slot: int) -> String:
-    var info = slot_info.get(str(player_slot), slot_info.get(player_slot, null))
-    if info is Dictionary:
-        return str(info.get("game", ""))
-    return ""
 
 # =============================================================================
 # Receiving items
@@ -261,9 +254,6 @@ func truck_score_achieved(score: int) -> void:
 func shop_upgrade_purchased(flag: String) -> void:
     _send_mapped_check("ap_checked_shop_upgrades", ApIds.SHOP_UPGRADE_LOCATIONS, flag)
 
-func cat_found(cat_id: item_tracker.item_id) -> void:
-    _send_mapped_check("ap_checked_cats", ApIds.CAT_LOCATIONS, cat_id)
-
 func hat_collected(hat_id: int) -> void:
     _send_mapped_check("ap_checked_hats", ApIds.HAT_LOCATIONS, hat_id)
 
@@ -360,19 +350,18 @@ func _apply_slot_thresholds() -> void:
         _vanilla_thresholds = ItemTacker.thresholds.duplicate()
     var options: Dictionary = slot_data.get("options", {})
     ItemTacker.thresholds.assign([
-        int(options.get("museum_threshold", 15)),
-        int(options.get("act2_threshold", 25)),
-        int(options.get("act3_threshold", 35)),
-        int(options.get("act4_threshold", 50)),
+        int(options.get("dumpster_items", 10)),
+        int(options.get("dumpster_items", 10)),
+        int(options.get("dumpster_items", 10)),
+        int(options.get("dumpster_items", 10)),
     ])
 
 func _return_to_hub() -> void:
     if LevelChanger.current_level != null and LevelChanger.current_level.level_id == level_changer.LEVEL_ID.DEFAULT:
         return
     if Globals.save_file.is_the_future:
-        LevelChanger.LOAD_FROM_LEVEL_WITH_SHORT_ID(level_changer.LEVEL_ID.CANYON, Globals.player_inst, "THE_DUMPSTER")
-    else:
-        LevelChanger.LOAD_FROM_LEVEL_WITH_SHORT_ID(level_changer.LEVEL_ID.MAIN_MENU, Globals.player_inst, "START_SPAWN")
+        Globals.save_file.is_the_future = false
+    LevelChanger.LOAD_FROM_LEVEL_WITH_SHORT_ID(level_changer.LEVEL_ID.MAIN_MENU, Globals.player_inst, "START_SPAWN")
 
 # Checks slot threshold against the vanilla value for each act and swaps it
 func slot_threshold_for(vanilla_value: int) -> int:

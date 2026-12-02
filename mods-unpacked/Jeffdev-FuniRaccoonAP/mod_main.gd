@@ -13,7 +13,9 @@ const MAIN_MENU_SCENE_PATH := "res://Scene/MainMenu/MainMenu.tscn"
 const MAIN_MENU_TITLE_NODES: Array[String] = ["Title", "Title/Title2"]
 const TRASCO_TRAIN_SCENE_PATH := "res://Scene/Levels/inside_train/inside_train_TRASCO.tscn"
 const GACHA_MACHINE_SCENE_UID := "uid://bevwwjw1owksw"
+const BURGER_SCENE_UID := "uid://bnywbljp04grk"
 const TROLLEY_VEHICLE_SCENE_UID := "uid://b4skd2o7aix7d"
+const KEVIN_AND_GO_SCENE_UID := "uid://c1ppy3dseti5m"
 
 const TRACKER_KEY = KEY_F1
 const SETTINGS_SWAPPING_SCRIPT = "res://Scene/Menus/settings/Settings_Swapping.gd"
@@ -21,17 +23,18 @@ const MONITOR_SOUND = "res://Audio/SoundEffects/computer/facuarmo__286-startup.o
 const META_MONITOR_SOUND_MUTED = "ap_monitor_sound_muted"
 
 const EXTRA_LEVEL_ITEMS := {
-    "res://Scene/Levels/petrol_station/petrol_station.tscn": [item_tracker.item_id.LIGHTNING_ROD, 185], # Gacha Machine
+    "res://Scene/Levels/petrol_station/petrol_station.tscn": [item_tracker.item_id.LIGHTNING_ROD, 185, 186], # Gacha Machine, Burgar
     "res://Scene/Levels/inside_the_machine/inside_the_machine.tscn": [item_tracker.item_id.GOO],
     "res://Scene/Levels/cave/caves.tscn": [item_tracker.item_id.MICHI_CAT],
     "res://Scene/Levels/BlimboCity/BlimboCity.tscn": [item_tracker.item_id.PATRICK_OHARA, item_tracker.item_id.APPLE],
     "res://Scene/Levels/Norwich/norwich.tscn": [item_tracker.item_id.HINTBLO],
-    "res://Scene/Levels/museum/the_museum.tscn": [item_tracker.item_id.HINTBLO],
+    "res://Scene/Levels/museum/the_museum.tscn": [item_tracker.item_id.HINTBLO, item_tracker.item_id.WRIKS_CELLAR],
     "res://Scene/Levels/TheFactory/TheFactory.tscn": [item_tracker.item_id.HINTBLO]
 }
 
 # Unused/unnamed content ids we have to manually name here
 const GACHA_MACHINE_ITEM_ID := 185
+const BURGER_ITEM_ID := 186
 const TROLLEY_VEHICLE_ID := 5
 
 var ap_websocket_connection: APWebSocketConnection
@@ -118,6 +121,11 @@ func _init() -> void:
     ModLoaderMod.extend_scene(GACHA_MACHINE_SCENE_PATH, func(root: Node) -> Node:
         root.obj_id = GACHA_MACHINE_ITEM_ID
         return root)
+        
+    # The burgar is the same way
+    ModLoaderMod.extend_scene(BURGER_SCENE_UID, func(root: Node) -> Node:
+        root.obj_id = BURGER_ITEM_ID
+        return root)
 
     ModLoaderMod.extend_scene(MAIN_MENU_SCENE_PATH, func(root: Node) -> Node:
         var title_tex: Texture2D = load("res://mods-unpacked/Jeffdev-FuniRaccoonAP/images/title_text_no_bg.png")
@@ -127,6 +135,18 @@ func _init() -> void:
 
     ModLoaderMod.extend_scene("res://Scene/Levels/BlimboVillage/BlimboVillage.tscn", func(root: Node) -> Node:
         root.items_in_levels.erase(item_tracker.item_id.BUISNESS_MAN)
+        return root)
+
+    ModLoaderMod.extend_scene("res://Scene/Levels/hub_world/floors/third_floor.tscn", func(root: Node) -> Node:
+        var kevin: Node3D = load(KEVIN_AND_GO_SCENE_UID).instantiate()
+        kevin.name = "ChangeVehicle"
+        kevin.transform = Transform3D(
+            Vector3(-0.04536304, 0, 0.99897057), 
+            Vector3(0, 1, 0), 
+            Vector3(-0.99897057, 0, -0.04536304),
+            Vector3(10.8122425, 24.779675, -28.727629))
+        root.add_child(kevin)
+        kevin.owner = root
         return root)
 
     for scene_path in EXTRA_LEVEL_ITEMS:
