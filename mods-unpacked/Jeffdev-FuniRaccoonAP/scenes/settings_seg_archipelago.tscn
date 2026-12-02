@@ -386,14 +386,6 @@ tooltip_text = "Antisads"
 texture = ExtResource("25_y03s5")
 expand_mode = 1
 
-[node name="BrazilTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=992835467]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-tooltip_text = "Brazil Train Ticket"
-texture = ExtResource("26_b1w7m")
-expand_mode = 1
-
 [node name="Spacing3" type="Label" parent="VBoxContainer2" unique_id=1009510440]
 layout_mode = 2
 theme = ExtResource("2")

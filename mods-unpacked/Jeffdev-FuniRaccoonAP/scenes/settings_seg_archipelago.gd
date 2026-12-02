@@ -148,8 +148,6 @@ func _tracker_count(icon_name: String) -> int:
             return _stored(item_tracker.item_id.FLOWIAN)
         "AntisadTracker":
             return _stored(item_tracker.item_id.ANTI_SADS)
-        "BrazilTracker":
-            return 1 if save.get_meta("ap_brazil_train_ticket", false) else 0
     return 0
 
 func _stored(id: int) -> int:

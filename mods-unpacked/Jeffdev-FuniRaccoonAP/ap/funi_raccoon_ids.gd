@@ -208,7 +208,6 @@ const JEWELS_ORDER: Array = [
 ] 
 const POLICE_TRAP := 701
 const PHONE_RATIO_TRAP := 702
-const BRAZIL_TRAIN_TICKET := 800
 const VEHICLES: Dictionary = {
     900: SaveGame.vehicles.SCOOTER,
     901: SaveGame.vehicles.TONY,
