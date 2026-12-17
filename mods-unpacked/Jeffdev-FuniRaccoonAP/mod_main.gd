@@ -11,7 +11,7 @@ const MONITOR_SOUND_SCENES: Array[String] = [
 ]
 const MAIN_MENU_SCENE_PATH := "res://Scene/MainMenu/MainMenu.tscn"
 const MAIN_MENU_TITLE_NODES: Array[String] = ["Title", "Title/Title2"]
-const TRASCO_TRAIN_SCENE_PATH := "res://Scene/Levels/inside_train/inside_train_TRASCO.tscn"
+const RACCOON_CENTRAL_STATION_SCENE_PATH := "res://Scene/Levels/raccoon_central_station/raccoon_central_station.tscn"
 const GACHA_MACHINE_SCENE_UID := "uid://bevwwjw1owksw"
 const BURGER_SCENE_UID := "uid://bnywbljp04grk"
 const TROLLEY_VEHICLE_SCENE_UID := "uid://b4skd2o7aix7d"
@@ -147,6 +147,11 @@ func _init() -> void:
             Vector3(10.8122425, 24.779675, -28.727629))
         root.add_child(kevin)
         kevin.owner = root
+        return root)
+
+    # Makes the deluxe store visible anytime, better for logic
+    ModLoaderMod.extend_scene(RACCOON_CENTRAL_STATION_SCENE_PATH, func(root: Node) -> Node:
+        root.get_node("IfFutureUnlocked").set_script(null)
         return root)
 
     for scene_path in EXTRA_LEVEL_ITEMS:

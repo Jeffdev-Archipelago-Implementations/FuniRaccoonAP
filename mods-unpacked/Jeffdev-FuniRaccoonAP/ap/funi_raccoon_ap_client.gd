@@ -132,11 +132,6 @@ func _grant_item(id: int) -> String:
     if id == ApIds.PHONE_RATIO_TRAP:
         _trigger_phone_ratio_trap()
         return "Phone Ratio Trap"
-    if id == ApIds.BRAZIL_TRAIN_TICKET:
-        if save.get_meta("ap_brazil_train_ticket", false):
-            return ""
-        save.set_meta("ap_brazil_train_ticket", true)
-        return "Brazil Train Ticket"
     if ApIds.KEI_TRUCK_UPGRADES.has(id):
         return _grant_unique(save.truck_upgrades, ApIds.KEI_TRUCK_UPGRADES[id], ApIds.KEI_TRUCK_UPGRADES[id])
     if ApIds.HATS.has(id):
