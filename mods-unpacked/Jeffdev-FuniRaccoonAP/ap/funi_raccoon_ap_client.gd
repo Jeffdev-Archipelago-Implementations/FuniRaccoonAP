@@ -3,19 +3,19 @@ extends GodotApClient
 
 const _LOG = "Jeffdev-FuniRaccoonAP/FuniRaccoonApClient"
 
-## slot_data["goal"] is an Archipelago OptionSet of these; every selected goal must be completed.
 const VALID_GOALS: Array = ["orb", "museum", "fellowship", "lugh"]
 
 const ACT_CLUSTER_NAMES: Dictionary = {
     1: "ACT_1_CLUSTER",
     2: "ACT_2_CLUSTER",
     5: "ACT_3_CLUSTER",
+    7: "ACT_4_CLUSTER"
 }
 
 # Vanilla dumpster gate values, in the order of ItemTacker.thresholds.
 const DEFAULT_GATE_THRESHOLDS := [15, 25, 35, 50]
 
-# Save meta keys holding the location ids already checked, per location type.
+# Keeps track of keys to resync later
 const CHECKED_META_KEYS: Array = [
     "ap_checked_truck_scores",
     "ap_checked_shop_upgrades",
@@ -37,6 +37,26 @@ const PHONE_SCREEN_SIZE = Vector2i(240, 480)
 const PHONE_RATIO_TRAP_DURATION: float = 30.0
 const PHONE_TRAP_META := "ap_phone_trap_original_size"
 var _phone_trap_generation: int = 0
+
+const YAP_RINGTONE_PATH := "res://Audio/SoundEffects/buisnessman/Leon/leon_shout_random.ogg"
+const YAP_RINGTONE_LENGTH: float = 4.0 # This is to cut it off before leon starts talking
+const YAP_PROFILE_PATH := "res://Sprites/icons/fone_profile.png"
+const YAP_VOICE_OPTIONS := [
+    "res://Audio/SoundEffects/PeopleSounds/audio_twang.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/computer_beeb.wav",
+    "res://Audio/SoundEffects/PeopleSounds/noise_for_moai1.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/noise_for_moai2.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/noiseformoai3.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/noise_for_moai4.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/noise_for_moai5.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/noise_for_moai6.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/noise_for_moai7.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/sound(4).wav",
+    "res://Audio/SoundEffects/PeopleSounds/speaking_voice.wav",
+    "res://Audio/SoundEffects/PeopleSounds/SPEAKING_VOICE_2.wav",
+    "res://Audio/SoundEffects/PeopleSounds/standin_audio.ogg",
+    "res://Audio/SoundEffects/PeopleSounds/voice_3.wav",
+]
 
 # Item index at connect time
 var _baseline_item_index: int = -1
@@ -114,12 +134,17 @@ func _item_name(ap_item_id: int) -> String:
 # Item granting handler system, the returned string is displayed in an item popup if not ""
 func _grant_item(id: int) -> String:
     var save: SaveGame = Globals.save_file
+    if id == ApIds.DUMPSTER_ITEM_MACGUFFIN:
+        return _grant_dumpster_macguffin()
     if id == ApIds.PROGRESSIVE_DUMBBELL:
         LevelUpSystem.level_up_system()
         LevelUpSystem.Level_Up.emit()
         return "Progressive Mystical Dumbbell"
     if id == ApIds.PROGRESSIVE_COOLING_ROD:
         return _grant_cooling_rod()
+    if id == ApIds.INFINITE_20_EURO:
+        Globals.save_file.set_meta("ap_infinite_20_euro", true)
+        return "Infinite 20 Euro Glitch"
     if id == ApIds.EURO_10:
         Globals.add_euro(10.0)
         return "10 Euro"
@@ -132,6 +157,9 @@ func _grant_item(id: int) -> String:
     if id == ApIds.PHONE_RATIO_TRAP:
         _trigger_phone_ratio_trap()
         return "Phone Ratio Trap"
+    if id == ApIds.YAP_TRAP:
+        _trigger_yap_trap()
+        return ""
     if ApIds.KEI_TRUCK_UPGRADES.has(id):
         return _grant_unique(save.truck_upgrades, ApIds.KEI_TRUCK_UPGRADES[id], ApIds.KEI_TRUCK_UPGRADES[id])
     if ApIds.HATS.has(id):
@@ -142,11 +170,12 @@ func _grant_item(id: int) -> String:
         return _grant_mystical_jewel()
     if ApIds.VEHICLES.has(id):
         _remember("ap_received_vehicles", ApIds.VEHICLES[id])
+        Globals.change_vehicle.emit(ApIds.VEHICLES[id]) # Set the new vehicle as our new "current" one
         return _grant_unique(save.unlocked_vehicles, ApIds.VEHICLES[id], "Vehicle")
-    if id == item_tracker.item_id.KEI_TRUCK:
-        return _grant_stored_item(id, "Kei Truck")
-    if ApIds.STORE_ITEMS.has(id):
-        return _grant_stored_item(id, str(id))
+    if ApIds.IMPORTANT_DUMPSTER_ITEMS.has(id):
+        return _grant_important_dumpster_item(ApIds.IMPORTANT_DUMPSTER_ITEMS[id], str(id))
+    if ApIds.CLUSTER_ITEMS.values().has(id):
+        return _grant_cluster_item(id)
     ModLoaderLog.warning("AP item id=%d has no handler, skipping." % id, _LOG)
     return ""
 
@@ -156,18 +185,22 @@ func _grant_unique(list: Array, value, popup_name: String) -> String:
     list.append(value)
     return popup_name
 
-func _grant_stored_item(id: int, popup_name: String) -> String:
-    if Globals.save_file.items_stored.has(id):
-        return ""
-    Globals.save_file.items_stored.append(id)
+func _grant_dumpster_macguffin() -> String:
+    Globals.save_file.items_stored.append(item_tracker.item_id.DEFAULT)
     Globals.dumpster_added_item.emit()
+    return "A Dumpster Item"
+
+func _grant_important_dumpster_item(id, popup_name) -> String:
+    var important_dumpsters = Globals.save_file.get_meta("ap_important_dumpsters", [])
+    important_dumpsters.append(id)
+    Globals.save_file.set_meta("ap_important_dumpsters", important_dumpsters)
     return popup_name
 
 func _grant_cooling_rod() -> String:
     for rod_id in ApIds.COOLING_ROD_ORDER:
-        if Globals.save_file.items_stored.has(rod_id):
+        if Globals.save_file.get_meta("ap_important_dumpsters", []).has(rod_id):
             continue
-        _grant_stored_item(rod_id, "")
+        _grant_important_dumpster_item(rod_id, "")
         var rods: Array = Globals.save_file.cooling_rods
         if rod_id == item_tracker.item_id.COOLING_ROD_PLIMBO and not rods.has("plimbo"):
             rods.append("plimbo")
@@ -187,6 +220,19 @@ func _grant_mystical_jewel() -> String:
         return "Progressive Mystical Jewel"
     ModLoaderLog.warning("AP granted Progressive Mystical Jewel but all four are already collected.", _LOG)
     return ""
+
+func _grant_cluster_item(id: int) -> String:
+    var received: Array = Globals.save_file.get_meta("ap_received_clusters", [])
+    if received.has(id):
+        return ""
+    received.append(id)
+    Globals.save_file.set_meta("ap_received_clusters", received)
+    LevelChanger.SET_LEVEL_TO_FOUND(ApIds.CLUSTER_LEVEL_UNLOCK[id])
+
+    return ApIds.CLUSTER_NAMES[id]
+
+static func has_cluster_item(id: int) -> bool:
+    return Globals.save_file.get_meta("ap_received_clusters", []).has(id)
 
 func _remember(meta_key: String, value) -> void:
     var list: Array = Globals.save_file.get_meta(meta_key, [])
@@ -324,6 +370,7 @@ func _on_joined_multiworld() -> void:
     _sync_collected_store_items()
     _resend_saved_checks()
     Globals.save_file.streamer_mode = true # All this does is make Hintblo spawn, nothing else
+    Globals.save_file.unlocked_vehicles.assign(Globals.save_file.get_meta("ap_received_vehicles", []))
     _return_to_hub()
     ApChatPopup.show_message(ApChatPopup.HELP_MESSAGE, get_tree().get_root())
     if LevelChanger.current_level != null:
@@ -362,10 +409,7 @@ func _return_to_hub() -> void:
 func slot_threshold_for(vanilla_value: int) -> int:
     if connect_state != ConnectState.CONNECTED_TO_MULTIWORLD:
         return vanilla_value
-    var idx: int = DEFAULT_GATE_THRESHOLDS.find(vanilla_value)
-    if idx == -1 or idx >= ItemTacker.thresholds.size():
-        return vanilla_value
-    return int(ItemTacker.thresholds[idx])
+    return int(slot_data.get("options", {}).get("dumpster_items", 50))
 
 # =============================================================================
 # Tracker map storage
@@ -391,7 +435,7 @@ func update_map_location_for_cluster(cluster_id: int) -> void:
 # =============================================================================
 
 func get_required_goals() -> Array:
-    var goal_raw = slot_data.get("goal", [])
+    var goal_raw = slot_data.get("options", {}).get("goal", ["orb"])
     var goals: Array = []
     if goal_raw is Array:
         goals = goal_raw
@@ -411,20 +455,21 @@ func is_goal_completed(goal: String) -> bool:
     return Globals.save_file.get_meta("ap_goals_completed", []).has(goal)
 
 func _goal_requirements_met(goal: String) -> bool:
-    var stored: Array = Globals.save_file.items_stored
-    var enough_for_act4: bool = stored.size() >= slot_threshold_for(50)
-    var all_rods: bool = ApIds.COOLING_ROD_ORDER.all(func(rod): return stored.has(rod))
+    var important_stored: Array = Globals.save_file.get_meta("ap_important_dumpsters", [])
+    var macguffins: int = Globals.save_file.items_stored.size()
+    var req_macguffins: int = slot_data.get("options", {}).get("dumpster_items", 10)
+    var all_rods: bool = ApIds.COOLING_ROD_ORDER.all(func(rod): return important_stored.has(rod))
     match goal:
         "orb":
-            return enough_for_act4 and all_rods and stored.has(item_tracker.item_id.ORB)
+            return macguffins >= req_macguffins and all_rods and important_stored.has(item_tracker.item_id.ORB)
         "museum":
-            return stored.size() >= 100 and all_rods and stored.has(item_tracker.item_id.WAFFLE)
+            return macguffins >= req_macguffins and all_rods and important_stored.has(item_tracker.item_id.WAFFLE)
         "fellowship":
-            return (enough_for_act4 and all_rods
-                and stored.has(item_tracker.item_id.PRIESTESS)
-                and stored.has(item_tracker.item_id.GREENIE))
+            return (macguffins >= req_macguffins and all_rods
+                and important_stored.has(item_tracker.item_id.PRIESTESS)
+                and important_stored.has(item_tracker.item_id.GREENIE))
         "lugh":
-            return enough_for_act4
+            return macguffins >= req_macguffins
     ModLoaderLog.warning("check_goal: unknown goal '%s'." % goal, _LOG)
     return false
 
@@ -519,3 +564,40 @@ func _end_phone_ratio_trap() -> void:
     save.remove_meta(PHONE_TRAP_META)
     Globals.updated_res.emit()
     Globals.save_game()
+
+func _trigger_yap_trap() -> void:
+    if not is_instance_valid(LevelChanger.current_level):
+        return
+    if DialogueManager.dialogue_ballon != null:
+        DialogueManager.dialogue_closed.connect(func(_id = null): _trigger_yap_trap(), CONNECT_ONE_SHOT)
+        return
+
+    var yap_sound = load(YAP_VOICE_OPTIONS.pick_random())
+    var yap := dialogue_interaction_multi.new()
+    yap.name = "ApYapTrap"
+    yap.profile = load(YAP_PROFILE_PATH)
+    yap.char_name = "Unknown Caller"
+    yap.dialogue.assign(ApYaps.get_random_yap())
+    LevelChanger.current_level.add_child(yap)
+
+    var ringtone := AudioStreamPlayer.new()
+    ringtone.stream = load(YAP_RINGTONE_PATH)
+    ringtone.bus = &"Effects"
+    yap.add_child(ringtone)
+
+    yap.dialogue_changed.connect(
+        func(_line: int):
+            ringtone.stop()
+            if yap.dialogue[_line].begins_with("*") or yap.dialogue[_line] == "...":
+                yap.voice_sound = null
+            else:
+                yap.voice_sound = yap_sound
+    )
+    get_tree().create_timer(YAP_RINGTONE_LENGTH).timeout.connect(func():
+        if is_instance_valid(ringtone):
+            ringtone.stop()
+    )
+    yap.dialogue_closed.connect(yap.queue_free, CONNECT_ONE_SHOT)
+
+    yap.dialogue_activate(null)
+    ringtone.play()

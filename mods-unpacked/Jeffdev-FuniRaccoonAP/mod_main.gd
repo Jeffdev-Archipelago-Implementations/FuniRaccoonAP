@@ -5,6 +5,7 @@ const CONFIG_PATH = "user://ap_connect.json"
 
 # Scenes the mod has to reach for by uid, because the game never names them.
 const GACHA_MACHINE_SCENE_PATH := "res://Scene/Objects/GachaMachine/gacha_machine.tscn"
+const BURGER_SCENE_PATH := "res://Scene/Objects/food/burger.tscn"
 const MONITOR_SOUND_SCENES: Array[String] = [
     "res://Scene/Menus/settings/settins_menu.tscn",
     "res://Scene/Menus/setup/setup_menu.tscn",
@@ -16,6 +17,7 @@ const GACHA_MACHINE_SCENE_UID := "uid://bevwwjw1owksw"
 const BURGER_SCENE_UID := "uid://bnywbljp04grk"
 const TROLLEY_VEHICLE_SCENE_UID := "uid://b4skd2o7aix7d"
 const KEVIN_AND_GO_SCENE_UID := "uid://c1ppy3dseti5m"
+const DUMPSTER_SCENE_UID := "uid://c2afeoh7rtvq3"
 
 const TRACKER_KEY = KEY_F1
 const SETTINGS_SWAPPING_SCRIPT = "res://Scene/Menus/settings/Settings_Swapping.gd"
@@ -72,7 +74,6 @@ func instantiate_item(item_id) -> InteractData:
         inst.queue_free()
     return null
 
-# Called by the path_3d.gd and area_3d_horse.gd extensions.
 func hide_vehicles(vehicles: Array) -> Array:
     var owned: Array = []
     for vehicle in vehicles:
@@ -117,13 +118,21 @@ func _init() -> void:
     _take_over_path("res://Sprites/title_text_no_bg.png", "res://mods-unpacked/Jeffdev-FuniRaccoonAP/images/title_text_no_bg.png")
     _take_over_path("res://Scene/Menus/settings/settings_seg_audio.tscn", "res://mods-unpacked/Jeffdev-FuniRaccoonAP/scenes/settings_seg_audio.tscn")
 
+    # Make the forklift better, so it can be more interesting for logic
+    # It's lowkey still too heavy and slow to climb up walls. May need further tweaking lmao
+    ModLoaderMod.extend_scene("res://Scene/Objects/keiTruck/ForkLift.tscn", func(root: Node) -> Node:
+        var model: Node = root.get_node("KeiTruckModel")
+        model.max_speed = 60 # from 15
+        model.acceleration = 30 # from 10
+        return root)
+
     # The gacha machine is an item the game never gives an id or registers.
     ModLoaderMod.extend_scene(GACHA_MACHINE_SCENE_PATH, func(root: Node) -> Node:
         root.obj_id = GACHA_MACHINE_ITEM_ID
         return root)
         
     # The burgar is the same way
-    ModLoaderMod.extend_scene(BURGER_SCENE_UID, func(root: Node) -> Node:
+    ModLoaderMod.extend_scene(BURGER_SCENE_PATH, func(root: Node) -> Node:
         root.obj_id = BURGER_ITEM_ID
         return root)
 
@@ -137,6 +146,7 @@ func _init() -> void:
         root.items_in_levels.erase(item_tracker.item_id.BUISNESS_MAN)
         return root)
 
+    # Add Kevin and Go to Dumpster
     ModLoaderMod.extend_scene("res://Scene/Levels/hub_world/floors/third_floor.tscn", func(root: Node) -> Node:
         var kevin: Node3D = load(KEVIN_AND_GO_SCENE_UID).instantiate()
         kevin.name = "ChangeVehicle"
@@ -147,6 +157,19 @@ func _init() -> void:
             Vector3(10.8122425, 24.779675, -28.727629))
         root.add_child(kevin)
         kevin.owner = root
+        return root)
+
+    # Add an extra dumpster to the Beenie Factory
+    ModLoaderMod.extend_scene("res://Scene/Levels/BeenieFactory/beenierFactory.tscn", func(root: Node) -> Node:
+        var dumpster: Node3D = load(DUMPSTER_SCENE_UID).instantiate()
+        dumpster.name = "Dumpster"
+        dumpster.transform = Transform3D(
+            Vector3(1, 0, 0),
+            Vector3(0, 1, 0),
+            Vector3(0, 0, 1),
+            Vector3(-2.953987, 0.50000095, 71.45169))
+        root.add_child(dumpster)
+        dumpster.owner = root
         return root)
 
     # Makes the deluxe store visible anytime, better for logic
@@ -162,6 +185,28 @@ func _init() -> void:
                     root.items_in_levels.append(id)
             return root)
 
+func _setup_extra_level_select_cluster() -> void:
+    # Icons for the level select
+    LevelChanger.all_levels[level_changer.LEVEL_ID.CANYON].level_icon_uid = "uid://dsvt6tj3fj4wd"
+    LevelChanger.all_levels[level_changer.LEVEL_ID.DESERT].level_icon_uid = "uid://d1vyjdcouv7n"
+    LevelChanger.all_levels[level_changer.LEVEL_ID.DESERT_CONNECTION].level_icon_uid = "uid://fqi4xkpe55fy"
+
+    # Museum isn't act 4, but we're adding it to the act 4 level select so its easier on the games orb selection code
+    var act_4_levels: Array[level_changer.LEVEL_ID] = [
+        level_changer.LEVEL_ID.MUSEUM,
+        level_changer.LEVEL_ID.CANYON,
+        level_changer.LEVEL_ID.DESERT_CONNECTION, # Municipal Wastes
+        level_changer.LEVEL_ID.DESERT,
+    ]
+    for level_id: level_changer.LEVEL_ID in LevelChanger.all_levels.keys():
+        var info: level_info = LevelChanger.all_levels[level_id]
+        if act_4_levels.has(level_id):
+            info.level_cluster = level_info.level_cluster_id.act4
+        elif info.level_cluster == level_info.level_cluster_id.act4:
+            info.level_cluster = level_info.level_cluster_id.hidden
+
+    # Vanilla doesn't have a name for the Canyon
+    LevelChanger.all_levels[level_changer.LEVEL_ID.CANYON].level_name = "Canyon"
 
 func _find_scripts(dir_path: String) -> Array[String]:
     var scripts: Array[String] = []
@@ -177,6 +222,13 @@ func _ready() -> void:
     _take_over_path("res://Scene/photobooth/photobooth.tscn", "res://mods-unpacked/Jeffdev-FuniRaccoonAP/scenes/photobooth.tscn")
     # Defer setup until all the autoloads are ready
     _setup.call_deferred()
+
+func _process(_delta) -> void:
+    if Globals.save_file.get_meta("ap_infinite_20_euro", false):
+        if Globals.save_file.euro < 20.0:
+            Globals.save_file.euro = 20.0
+    if Globals.save_file.is_the_future:
+        Globals.save_file.is_the_future = false
 
 func _setup() -> void:
     var config_data = {"ap_server": "", "ap_player": "", "ap_password": ""}
@@ -208,6 +260,8 @@ func _setup() -> void:
     add_child(ap_client)
 
     ItemTacker.item_list_data[GACHA_MACHINE_ITEM_ID] = GACHA_MACHINE_SCENE_UID
+    ItemTacker.item_list_data[BURGER_ITEM_ID] = BURGER_SCENE_UID
+    _setup_extra_level_select_cluster()
 
     ModLoaderLog.success("AP client ready v%s" % ModLoaderMod.get_mod_data(MOD_NAME).manifest.version_number, MOD_NAME)
 
@@ -261,11 +315,9 @@ func _ap_on_body_entered(body, teleporter: level_teleporter) -> void:
         return
     if not teleporter.random:
         var level_id = teleporter.level_id
-        var required: int = LevelAccessGuard.get_required_for_level(level_id)
-        var have: int = Globals.save_file.items_stored.size()
         var connected: bool = ap_client.connect_state == ap_client.ConnectState.CONNECTED_TO_MULTIWORLD
-        if not connected or have < required or not LevelAccessGuard.item_requirement_met(level_id):
-            ApChatPopup.show_message(LevelAccessGuard.locked_message(level_id, connected, have), get_tree().get_root())
+        if not connected or LevelAccessGuard.is_locked(level_id):
+            ApChatPopup.show_message(LevelAccessGuard.locked_message(level_id, connected), get_tree().get_root())
             return
     teleporter._on_body_entered(body)
 
@@ -347,6 +399,10 @@ func dumpster_handling(node: Node, body: InteractData) -> void:
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo and event.keycode == TRACKER_KEY:
         open_tracker()
+    # If you ever wanna view yaps consistently, just press F2 :D
+    if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
+        ap_client._trigger_yap_trap()
+
 
 func open_tracker() -> void:
     if MenuController.game_paused or MenuController.menus_transiting or not MenuController.menus_enabled:

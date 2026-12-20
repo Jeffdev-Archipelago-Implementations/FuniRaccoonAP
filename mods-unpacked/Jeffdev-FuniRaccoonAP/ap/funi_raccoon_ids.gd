@@ -3,6 +3,125 @@ extends RefCounted
 
 # Archipelago id constants
 
+# Items
+
+const DUMPSTER_ITEM_MACGUFFIN := 1
+const IMPORTANT_DUMPSTER_ITEMS: Dictionary = {
+    2: item_tracker.item_id.BROB_ENERGY,
+    3: item_tracker.item_id.GOO,
+    4: item_tracker.item_id.MINES_KEY,
+    5: item_tracker.item_id.FRIDGE_KEY,
+    6: item_tracker.item_id.PICKAXE,
+    7: item_tracker.item_id.ORB,
+    8: item_tracker.item_id.WAFFLE,
+    9: item_tracker.item_id.GREENIE,
+    10: item_tracker.item_id.PRIESTESS,
+    11: item_tracker.item_id.BUTTERFLY,
+    12: item_tracker.item_id.CHICKEN,
+    13: item_tracker.item_id.GUN,
+    14: item_tracker.item_id.FLOWIAN,
+    15: item_tracker.item_id.ANTI_SADS,
+    16: item_tracker.item_id.FUNI_MARKETABLE_PLUSHIE,
+}
+
+const PROGRESSIVE_DUMBBELL := 17
+
+const PROGRESSIVE_JEWEL := 18
+const JEWELS_ORDER: Array = [
+    "jewel_1_eaten",
+    "jewel_2_eaten",
+    "jewel_3_eaten",
+	"jewel_4_eaten"
+] 
+
+const PROGRESSIVE_COOLING_ROD := 19
+const COOLING_ROD_ORDER: Array = [
+    item_tracker.item_id.COOLING_ROD,
+    item_tracker.item_id.COOLING_ROD_PLIMBO,
+    item_tracker.item_id.COOLING_ROD_FRIDGE_KING,
+]
+
+const INFINITE_20_EURO := 20
+
+const KEI_TRUCK_UPGRADES: Dictionary = {
+    101: truck_flags.radio_purchased,
+    102: truck_flags.jump_purchased,  # Toaster
+    103: truck_flags.boost_purchased,
+}
+const VEHICLES: Dictionary = {
+    104: SaveGame.vehicles.KEI_TRUCK,
+    105: SaveGame.vehicles.SCOOTER,
+    106: SaveGame.vehicles.TONY,
+    107: SaveGame.vehicles.FORKLIFT,
+    108: SaveGame.vehicles.HORSE,
+    109: 5, # Trolley, unused vehicle in vanilla that we add
+}
+
+const HATS: Dictionary = {
+    201: hats_logic.hat_enum.SunHat,      # Sun Hat
+    202: hats_logic.hat_enum.sombrero,    # Sombrero
+    203: hats_logic.hat_enum.Tophat,      # Top Hat
+    204: hats_logic.hat_enum.Jester,      # Jester Hat
+    205: hats_logic.hat_enum.RaccoonHat,  # Raccoon Hat
+    206: hats_logic.hat_enum.ConeHat,     # Media Player Hat
+    207: hats_logic.hat_enum.CrownHat,    # Fridge Crown
+    208: hats_logic.hat_enum.PaddyHat,    # Patty Hat
+}
+
+const EURO_10 := 301
+const EURO_100 := 302
+
+const POLICE_TRAP := 401
+const PHONE_RATIO_TRAP := 402
+const YAP_TRAP := 403
+
+enum CLUSTER_ITEMS {
+    NORWICH = 501,
+    GYM = 502,
+    MUSEUM = 503,
+    RCS = 504,
+    HQ = 505,
+    FACTORY = 506,
+    VILLAGE = 507,
+    TRASCO = 508,
+    CITY = 509,
+    CANYON = 510,
+    WASTES = 511,
+    DESERT = 512
+}
+
+const CLUSTER_NAMES: Dictionary = {
+    CLUSTER_ITEMS.NORWICH: "Norwich Cluster",
+    CLUSTER_ITEMS.GYM:     "Gym Cluster",
+    CLUSTER_ITEMS.MUSEUM:  "Museum Cluster",
+    CLUSTER_ITEMS.RCS:     "RCS Cluster",
+    CLUSTER_ITEMS.HQ:      "HQ Cluster",
+    CLUSTER_ITEMS.FACTORY: "Factory Cluster",
+    CLUSTER_ITEMS.VILLAGE: "Village Cluster",
+    CLUSTER_ITEMS.TRASCO:  "Trasco Cluster",
+    CLUSTER_ITEMS.CITY:    "City Cluster",
+    CLUSTER_ITEMS.CANYON:  "Canyon Cluster",
+    CLUSTER_ITEMS.WASTES:  "Wastes Cluster",
+    CLUSTER_ITEMS.DESERT:  "Desert Cluster",
+}
+
+const CLUSTER_LEVEL_UNLOCK: Dictionary = {
+    CLUSTER_ITEMS.NORWICH: level_changer.LEVEL_ID.NORWICH,
+    CLUSTER_ITEMS.GYM: level_changer.LEVEL_ID.GYM_INSIDE,
+    CLUSTER_ITEMS.MUSEUM: level_changer.LEVEL_ID.MUSEUM,
+    CLUSTER_ITEMS.RCS: level_changer.LEVEL_ID.CENTRAL_STATION,
+    CLUSTER_ITEMS.HQ: level_changer.LEVEL_ID.EVIL_FACTORY,  
+    CLUSTER_ITEMS.FACTORY: level_changer.LEVEL_ID.BEENIE_FACTORY, 
+    CLUSTER_ITEMS.VILLAGE: level_changer.LEVEL_ID.BLIMBO_VILLAGE, 
+    CLUSTER_ITEMS.TRASCO: level_changer.LEVEL_ID.PARKING_LOT,
+    CLUSTER_ITEMS.CITY: level_changer.LEVEL_ID.BLIMBO_CITY,
+    CLUSTER_ITEMS.CANYON: level_changer.LEVEL_ID.CANYON,
+    CLUSTER_ITEMS.WASTES: level_changer.LEVEL_ID.DESERT_CONNECTION,
+    CLUSTER_ITEMS.DESERT: level_changer.LEVEL_ID.DESERT, 
+}
+
+# Locations
+
 const STORE_LOCATION_OFFSET := 1000
 
 const STORE_ITEMS: Array = [
@@ -168,55 +287,11 @@ const STORE_ITEMS: Array = [
     item_tracker.item_id.LIGHTNING_ROD,
     item_tracker.item_id.ROBIN,
     185, # Gacha Machine, this doesn't have an item id in the item tracker so we just force add it here
+    186, # Burgar
 ]
 
 static func store_location(item_id: int) -> int:
     return STORE_LOCATION_OFFSET + item_id
-
-# Items
-
-const PROGRESSIVE_COOLING_ROD := 94
-const COOLING_ROD_ORDER: Array = [
-    item_tracker.item_id.COOLING_ROD,
-    item_tracker.item_id.COOLING_ROD_PLIMBO,
-    item_tracker.item_id.COOLING_ROD_FRIDGE_KING,
-]
-const KEI_TRUCK_UPGRADES: Dictionary = {
-    201: truck_flags.radio_purchased,
-    202: truck_flags.jump_purchased,  # Toaster
-    203: truck_flags.boost_purchased,
-}
-const EURO_10 := 300
-const EURO_100 := 301
-const PROGRESSIVE_DUMBBELL := 400
-const HATS: Dictionary = {
-    501: hats_logic.hat_enum.SunHat,      # Sun Hat
-    502: hats_logic.hat_enum.sombrero,    # Sombrero
-    503: hats_logic.hat_enum.Tophat,      # Top Hat
-    504: hats_logic.hat_enum.Jester,      # Jester Hat
-    505: hats_logic.hat_enum.RaccoonHat,  # Raccoon Hat
-    506: hats_logic.hat_enum.ConeHat,     # Media Player Hat
-    507: hats_logic.hat_enum.CrownHat,    # Fridge Crown
-    508: hats_logic.hat_enum.PaddyHat,    # Patty Hat
-}
-const PROGRESSIVE_JEWEL := 601
-const JEWELS_ORDER: Array = [
-    "jewel_1_eaten",
-    "jewel_2_eaten",
-    "jewel_3_eaten",
-	"jewel_4_eaten"
-] 
-const POLICE_TRAP := 701
-const PHONE_RATIO_TRAP := 702
-const VEHICLES: Dictionary = {
-    900: SaveGame.vehicles.SCOOTER,
-    901: SaveGame.vehicles.TONY,
-    902: SaveGame.vehicles.FORKLIFT,
-    903: SaveGame.vehicles.HORSE,
-    904: 5, # Trolley, unused vehicle in vanilla that we add
-}
-
-# Locations
 
 # [score threshold, location]
 const TRUCK_SCORE_LOCATIONS: Array = [
@@ -393,6 +468,7 @@ const LEVEL_CHECKS: Dictionary = {
         "hats": [],
     },
 }
+
 const SPEEDWAY_LOCATION := 9001
 const VEHICLE_LOCATIONS: Dictionary = {
     SaveGame.vehicles.TONY: 9002,

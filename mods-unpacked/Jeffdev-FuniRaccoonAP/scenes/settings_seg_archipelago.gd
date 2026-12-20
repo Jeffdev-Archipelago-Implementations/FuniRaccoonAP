@@ -23,6 +23,7 @@ const GOAL_ICONS: Dictionary = {
 @onready var checks: Label = %ChecksLabelEntry
 @onready var dumpster: Label = %DumpsterLabelEntry
 @onready var tracker_grid: GridContainer = $VBoxContainer2/GridContainer
+@onready var vehicle_grid: GridContainer = $VBoxContainer2/GridContainer3
 @onready var goal_grid: GridContainer = $VBoxContainer2/GridContainer2
 
 var ap_client: FuniApClient
@@ -74,14 +75,22 @@ func _update_status() -> void:
         slot_name.text = ap_client.player
         var done: int = ap_client.checked_locations.size()
         checks.text = "%d/%d" % [done, done + ap_client.missing_locations.size()]
-        dumpster.text = str(Globals.save_file.items_stored.size())
+        dumpster.text = "%d/%d" % [Globals.save_file.items_stored.size(), ap_client.slot_data.get("options", {}).get("dumpster_items_total", 50)]
     else:
         slot_name.text = "NOT CONNECTED"
         checks.text = "N/A"
-        #goal.text = "N/A"
         dumpster.text = "N/A"
 
     for icon in tracker_grid.get_children():
+        var icon_name := String(icon.name)
+        var count: int = _tracker_count(icon_name) if connected else 0
+        icon.modulate = TRACKER_OBTAINED if count > 0 else TRACKER_MISSING
+        if _count_labels.has(icon_name):
+            var label: Label = _count_labels[icon_name]
+            label.text = str(count)
+            label.visible = count > 0
+
+    for icon in vehicle_grid.get_children():
         var icon_name := String(icon.name)
         var count: int = _tracker_count(icon_name) if connected else 0
         icon.modulate = TRACKER_OBTAINED if count > 0 else TRACKER_MISSING
@@ -109,23 +118,18 @@ func _tracker_count(icon_name: String) -> int:
             return _stored(item_tracker.item_id.GREENIE)
         "PriestTracker":
             return _stored(item_tracker.item_id.PRIESTESS)
-        "JewelTracker":
-            return save.get_meta("ap_received_jewels", []).size()
-        "RodTracker":
-            return ApIds.COOLING_ROD_ORDER.filter(func(rod): return save.items_stored.has(rod)).size()
-        "StrengthTracker":
-            # Strength starts at 1 and each Progressive Mystical Dumbbell adds 1.
-            return maxi(int(save.strength) - 1, 0)
-        "TruckTracker":
-            return _stored(item_tracker.item_id.KEI_TRUCK)
-        "TonyTracker":
-            return 1 if save.get_meta("ap_received_vehicles", []).has(SaveGame.vehicles.TONY) else 0
         "BoostTracker":
             return 1 if save.truck_upgrades.has(truck_flags.boost_purchased) else 0
         "ToastTracker":
             return 1 if save.truck_upgrades.has(truck_flags.jump_purchased) else 0
-        "RadioTracker":
-            return 1 if save.truck_upgrades.has(truck_flags.radio_purchased) else 0
+        "JewelTracker":
+            return save.get_meta("ap_received_jewels", []).size()
+        "RodTracker":
+            return ApIds.COOLING_ROD_ORDER.filter(func(rod): return _stored(rod)).size()
+        "StrengthTracker":
+            return maxi(int(save.strength) - 1, 0)
+        "EuroTracker":
+            return 1 if save.get_meta("ap_infinte_20_euro", false) else 0
         "GooTracker":
             return _stored(item_tracker.item_id.GOO)
         "ChickenTracker":
@@ -148,10 +152,22 @@ func _tracker_count(icon_name: String) -> int:
             return _stored(item_tracker.item_id.FLOWIAN)
         "AntisadTracker":
             return _stored(item_tracker.item_id.ANTI_SADS)
+        "TruckTracker":
+            return 1 if save.get_meta("ap_received_vehicles", []).has(SaveGame.vehicles.KEI_TRUCK) else 0
+        "ScooterTracker":
+            return 1 if save.get_meta("ap_received_vehicles", []).has(SaveGame.vehicles.SCOOTER) else 0
+        "TonyTracker":
+            return 1 if save.get_meta("ap_received_vehicles", []).has(SaveGame.vehicles.TONY) else 0
+        "ForkTracker":
+            return 1 if save.get_meta("ap_received_vehicles", []).has(SaveGame.vehicles.FORKLIFT) else 0
+        "HorseTracker":
+            return 1 if save.get_meta("ap_received_vehicles", []).has(SaveGame.vehicles.HORSE) else 0
+        "TrolleyTracker":
+            return 1 if save.get_meta("ap_received_vehicles", []).has(5) else 0 # Trolley
     return 0
 
 func _stored(id: int) -> int:
-    return 1 if Globals.save_file.items_stored.has(id) else 0
+    return 1 if Globals.save_file.get_meta("ap_important_dumpsters", []).has(id) else 0
 
 func _add_corner_label(icon: Control, color: Color, corner: Control.LayoutPreset) -> Label:
     var label := Label.new()
