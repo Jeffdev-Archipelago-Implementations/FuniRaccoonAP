@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://dyhyhyjkxueif" path="res://Sprites/icons/greenie.png" id="5_67o2v"]
 [ext_resource type="PackedScene" uid="uid://bdm4hg0t1ji4s" path="res://Scene/Menus/butten_press.tscn" id="5_y03s5"]
 [ext_resource type="Texture2D" uid="uid://bnghcbtk3rtbn" path="res://Models/priest/preist_icon.png" id="6_mg74b"]
-[ext_resource type="Texture2D" uid="uid://wwca5gfktbkt" path="res://Sprites/icons/kei_truck_icon.png" id="7_l08mo"]
 [ext_resource type="Texture2D" uid="uid://k0kvicivds3w" path="res://mods-unpacked/Jeffdev-FuniRaccoonAP/images/boost.png" id="8_1jg3b"]
 [ext_resource type="Texture2D" uid="uid://bggmbqqfmjlv4" path="res://Sprites/dumbell/funbells.png" id="8_mg74b"]
 [ext_resource type="Texture2D" uid="uid://db8c1odnvxfj8" path="res://Sprites/icons/cooling_rod.png" id="8_nfh8h"]
@@ -17,8 +16,8 @@
 [ext_resource type="Texture2D" uid="uid://tcmhe6q5nnhj" path="res://Sprites/vehicle_sprites/Paper_doll_Funi_Raccoon_Game_Tony.png" id="10_jc0sc"]
 [ext_resource type="Texture2D" uid="uid://c018if2r0mink" path="res://Sprites/icons/jewel_icon.png" id="11_w2vtf"]
 [ext_resource type="Texture2D" uid="uid://dwvkme4j1bi7" path="res://Sprites/icons/mines_key.png" id="13_jc0sc"]
-[ext_resource type="Texture2D" uid="uid://c41qhj5l4g0qp" path="res://Scene/Objects/radio/radio_radio.png" id="13_l08mo"]
 [ext_resource type="Texture2D" uid="uid://cys63w0wwgofl" path="res://Sprites/sam_key/sam_key_icon.png" id="14_w2vtf"]
+[ext_resource type="Texture2D" uid="uid://cqgkukn5bvhm2" path="res://Sprites/money/money_icon.png" id="15_b1w7m"]
 [ext_resource type="Texture2D" uid="uid://d2uk78mnn167y" path="res://mods-unpacked/Jeffdev-FuniRaccoonAP/images/goo.png" id="15_dyxis"]
 [ext_resource type="Texture2D" uid="uid://cmkvbsyca4u8c" path="res://Sprites/chicken_chance/chicken_sprite_funi_racoon.png" id="16_5wsef"]
 [ext_resource type="Texture2D" uid="uid://blwrhrn5edd3g" path="res://Scene/Objects/brob_energy/brob.png" id="17_0ib6d"]
@@ -28,8 +27,12 @@
 [ext_resource type="Texture2D" uid="uid://c1oa3k5rapukk" path="res://Sprites/beenie/raccoon/raccoon_plushie_front.png" id="23_fq4bt"]
 [ext_resource type="Texture2D" uid="uid://chn78wahgofae" path="res://Sprites/icons/flowian.png" id="24_nlnbd"]
 [ext_resource type="Texture2D" uid="uid://dnjoafeugya3u" path="res://Models/anti_sads/anti-sads_pills_box.png" id="25_y03s5"]
-[ext_resource type="Texture2D" uid="uid://weq1vclxkh1e" path="res://mods-unpacked/Jeffdev-FuniRaccoonAP/images/brazil.png" id="26_b1w7m"]
+[ext_resource type="Texture2D" uid="uid://hwxq7yrgx1cu" path="res://Sprites/vehicle_sprites/alphaas_copy.png" id="27_b1w7m"]
 [ext_resource type="Texture2D" uid="uid://dxpwj7yru3bua" path="res://Sprites/icons/wriks_god.png" id="28_fg06h"]
+[ext_resource type="Texture2D" uid="uid://b83rlk37gye7o" path="res://Sprites/vehicle_sprites/Paper_doll_Funi_Raccoon_Game_scooter.png" id="28_saq6w"]
+[ext_resource type="Texture2D" uid="uid://cesfvaflco283" path="res://Sprites/vehicle_sprites/Paper_doll_Funi_Raccoon_Game_forklift.png" id="30_qj5ul"]
+[ext_resource type="Texture2D" uid="uid://cfwyg6d5me43v" path="res://Sprites/vehicle_sprites/Paper_doll_Funi_Raccoon_Game_horse.png" id="31_6kiks"]
+[ext_resource type="Texture2D" uid="uid://cads36fss47rk" path="res://Sprites/icons/trolley_icon.png" id="32_8vcbu"]
 
 [node name="ArchipelagoSettings" type="Control" unique_id=376749757]
 layout_mode = 3
@@ -117,7 +120,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme = ExtResource("2")
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "10"
+text = "0/50"
 
 [node name="Spacing4" type="Label" parent="VBoxContainer" unique_id=359963034]
 layout_mode = 2
@@ -151,7 +154,6 @@ focus_neighbor_bottom = NodePath("../Hide AP Messages")
 theme = ExtResource("2")
 text = "Filter AP Messages"
 script = ExtResource("4_nlnbd")
-setting = 0
 
 [node name="butten_press" parent="VBoxContainer3/Filter Messages" unique_id=16633875 instance=ExtResource("5_y03s5")]
 
@@ -234,6 +236,22 @@ tooltip_text = "Priestess"
 texture = ExtResource("6_mg74b")
 expand_mode = 1
 
+[node name="BoostTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=1502978288]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "Kei Truck Boost"
+texture = ExtResource("8_1jg3b")
+expand_mode = 1
+
+[node name="ToastTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=1982158348]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "Kei Truck Toaster"
+texture = ExtResource("9_1lfx7")
+expand_mode = 1
+
 [node name="JewelTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=103991793]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
@@ -258,44 +276,12 @@ tooltip_text = "Mystical Dumbbells"
 texture = ExtResource("8_mg74b")
 expand_mode = 1
 
-[node name="TruckTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=2100854792]
+[node name="EuroTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=2030982165]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
-tooltip_text = "Kei Truck"
-texture = ExtResource("7_l08mo")
-expand_mode = 1
-
-[node name="BoostTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=1502978288]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-tooltip_text = "Kei Truck Boost"
-texture = ExtResource("8_1jg3b")
-expand_mode = 1
-
-[node name="ToastTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=1982158348]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-tooltip_text = "Kei Truck Toaster"
-texture = ExtResource("9_1lfx7")
-expand_mode = 1
-
-[node name="TonyTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=830140870]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-tooltip_text = "Tony Vehicle"
-texture = ExtResource("10_jc0sc")
-expand_mode = 1
-
-[node name="RadioTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=1935101051]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-tooltip_text = "Kei Truck Radio"
-texture = ExtResource("13_l08mo")
+tooltip_text = "Mystical Dumbbells"
+texture = ExtResource("15_b1w7m")
 expand_mode = 1
 
 [node name="GooTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=79133015]
@@ -386,15 +372,73 @@ tooltip_text = "Antisads"
 texture = ExtResource("25_y03s5")
 expand_mode = 1
 
-[node name="BrazilTracker" type="TextureRect" parent="VBoxContainer2/GridContainer" unique_id=992835467]
+[node name="Spacing3" type="Label" parent="VBoxContainer2" unique_id=1009510440]
+layout_mode = 2
+theme = ExtResource("2")
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+
+[node name="Title2" type="RichTextLabel" parent="VBoxContainer2" unique_id=1734448472]
+layout_mode = 2
+theme = ExtResource("2")
+theme_override_colors/default_color = Color(0.659007, 0, 0, 1)
+bbcode_enabled = true
+text = "[u]Vehicles[/u]"
+fit_content = true
+
+[node name="GridContainer3" type="GridContainer" parent="VBoxContainer2" unique_id=108965115]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+columns = 6
+
+[node name="TruckTracker" type="TextureRect" parent="VBoxContainer2/GridContainer3" unique_id=1340225388]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
-tooltip_text = "Brazil Train Ticket"
-texture = ExtResource("26_b1w7m")
+tooltip_text = "Kei Truck"
+texture = ExtResource("27_b1w7m")
 expand_mode = 1
 
-[node name="Spacing3" type="Label" parent="VBoxContainer2" unique_id=1009510440]
+[node name="ScooterTracker" type="TextureRect" parent="VBoxContainer2/GridContainer3" unique_id=101251215]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "Scooter"
+texture = ExtResource("28_saq6w")
+expand_mode = 1
+
+[node name="TonyTracker" type="TextureRect" parent="VBoxContainer2/GridContainer3" unique_id=1319349502]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "Tony"
+texture = ExtResource("10_jc0sc")
+expand_mode = 1
+
+[node name="ForkTracker" type="TextureRect" parent="VBoxContainer2/GridContainer3" unique_id=980367600]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "Forklift"
+texture = ExtResource("30_qj5ul")
+expand_mode = 1
+
+[node name="HorseTracker" type="TextureRect" parent="VBoxContainer2/GridContainer3" unique_id=1712653645]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "Horse"
+texture = ExtResource("31_6kiks")
+expand_mode = 1
+
+[node name="TrolleyTracker" type="TextureRect" parent="VBoxContainer2/GridContainer3" unique_id=1523590720]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "Trolley"
+texture = ExtResource("32_8vcbu")
+expand_mode = 1
+
+[node name="Spacing4" type="Label" parent="VBoxContainer2" unique_id=2054503545]
 layout_mode = 2
 theme = ExtResource("2")
 theme_override_colors/font_color = Color(0, 0, 0, 1)
